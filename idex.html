@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🍻 회식 장소 투표 - 2025.05.14(목)</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;800;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --primary: #4F46E5;
+    --primary-light: #818CF8;
+    --primary-bg: #EEF2FF;
+    --accent: #F59E0B;
+    --accent-bg: #FFFBEB;
+    --success: #10B981;
+    --success-bg: #ECFDF5;
+    --danger: #EF4444;
+    --gray-50: #F9FAFB;
+    --gray-100: #F3F4F6;
+    --gray-200: #E5E7EB;
+    --gray-300: #D1D5DB;
+    --gray-400: #9CA3AF;
+    --gray-500: #6B7280;
+    --gray-600: #4B5563;
+    --gray-700: #374151;
+    --gray-800: #1F2937;
+    --gray-900: #111827;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --radius-xs: 6px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -2px rgba(0,0,0,0.05);
+    --shadow-lg: 0 10px 25px -3px rgba(0,0,0,0.08), 0 4px 6px -4px rgba(0,0,0,0.04);
+    --shadow-xl: 0 20px 40px -5px rgba(0,0,0,0.1);
+  }
+
+  body {
+    font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding: 20px 16px 40px;
+    color: var(--gray-800);
+  }
+
+  .container {
+    max-width: 640px;
+    margin: 0 auto;
+  }
+
+  /* ── Header ── */
+  .header {
+    text-align: center;
+    padding: 32px 20px 28px;
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(20px);
+    border-radius: var(--radius);
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-lg);
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--primary), var(--primary-light), var(--accent));
+  }
+  .header-emoji { font-size: 40px; margin-bottom: 8px; }
+  .header h1 {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--gray-900);
+    letter-spacing: -0.5px;
+  }
+  .header .date-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+    padding: 6px 16px;
+    background: var(--primary-bg);
+    color: var(--primary);
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .header .sub-info {
+    margin-top: 10px;
+    font-size: 13px;
+    color: var(--gray-400);
+  }
+
+  /* ── Login Panel ── */
+  .login-panel {
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(20px);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-lg);
+    text-align: center;
+  }
+  .login-panel h2 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    color: var(--gray-700);
+  }
+  .login-row {
+    display: flex;
+    gap: 8px;
+    max-width: 360px;
+    margin: 0 auto;
+  }
+  .login-row input {
+    flex: 1;
+    padding: 12px 16px;
+    border: 2px solid var(--gray-200);
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+    font-family: inherit;
+    font-weight: 500;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .login-row input:focus { border-color: var(--primary-light); }
+  .login-row input::placeholder { color: var(--gray-300); }
+  .btn-login {
+    padding: 12px 24px;
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.2s, transform 0.1s;
+  }
+  .btn-login:hover { background: #4338CA; }
+  .btn-login:active { transform: scale(0.97); }
+
+  /* ── Current User Bar ── */
+  .user-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(20px);
+    border-radius: var(--radius);
+    padding: 14px 20px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-lg);
+  }
+  .user-bar.active { display: flex; }
+  .user-bar .user-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--gray-700);
+  }
+  .user-bar .avatar {
+    width: 36px; height: 36px;
+    background: var(--primary);
+    color: #fff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    font-weight: 800;
+  }
+  .btn-logout {
+    padding: 7px 14px;
+    background: var(--gray-100);
+    color: var(--gray-500);
+    border: none;
+    border-radius: var(--radius-xs);
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-logout:hover { background: var(--gray-200); color: var(--gray-700); }
+
+  /* ── Restaurant Card ── */
+  .card {
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(20px);
+    border-radius: var(--radius);
+    margin-bottom: 12px;
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+    position: relative;
+  }
+  .card:hover { transform: translateY(-2px); box-shadow: var(--shadow-xl); }
+  .card.is-leader {
+    border: 2px solid var(--accent);
+    box-shadow: 0 0 0 3px rgba(245,158,11,0.15), var(--shadow-lg);
+  }
+  .card.is-leader .crown {
+    display: flex;
+  }
+  .crown {
+    display: none;
+    position: absolute;
+    top: 12px; right: 12px;
+    width: 32px; height: 32px;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    animation: bounce 1s ease infinite;
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+  }
+
+  .card-body { padding: 20px; }
+
+  .card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .card-title-area {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .card-num {
+    width: 28px; height: 28px;
+    background: var(--primary-bg);
+    color: var(--primary);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+  .card-name {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--gray-900);
+    letter-spacing: -0.3px;
+  }
+
+  .card-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 12px;
+    background: var(--gray-50);
+    color: var(--primary);
+    text-decoration: none;
+    border-radius: var(--radius-xs);
+    font-size: 12px;
+    font-weight: 600;
+    transition: background 0.2s;
+    flex-shrink: 0;
+  }
+  .card-link:hover { background: var(--primary-bg); }
+
+  /* Vote Bar */
+  .vote-bar-wrap {
+    background: var(--gray-100);
+    border-radius: 8px;
+    height: 10px;
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+  .vote-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary), var(--primary-light));
+    border-radius: 8px;
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    min-width: 0;
+  }
+
+  .vote-count-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .vote-count {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--primary);
+  }
+  .vote-count span {
+    font-size: 22px;
+  }
+  .vote-percent {
+    font-size: 13px;
+    color: var(--gray-400);
+    font-weight: 500;
+  }
+
+  /* Voters */
+  .voters-area {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-height: 30px;
+    margin-bottom: 14px;
+  }
+  .voter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    background: var(--primary-bg);
+    color: var(--primary);
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    animation: fadeIn 0.3s ease;
+  }
+  .voter-chip.is-me {
+    background: var(--primary);
+    color: #fff;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.8); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  .no-voter {
+    font-size: 13px;
+    color: var(--gray-300);
+    padding: 4px 0;
+  }
+
+  /* Vote Button */
+  .btn-vote {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid var(--primary);
+    background: #fff;
+    color: var(--primary);
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-vote:hover { background: var(--primary-bg); }
+  .btn-vote:active { transform: scale(0.98); }
+  .btn-vote.voted {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .btn-vote.voted:hover {
+    background: #4338CA;
+    border-color: #4338CA;
+  }
+  .btn-vote:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    background: var(--gray-100);
+    border-color: var(--gray-200);
+    color: var(--gray-400);
+  }
+
+  /* ── Summary Footer ── */
+  .summary {
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(20px);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-top: 4px;
+    box-shadow: var(--shadow-lg);
+    text-align: center;
+  }
+  .summary h3 {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--gray-500);
+    margin-bottom: 8px;
+  }
+  .summary .total-count {
+    font-size: 32px;
+    font-weight: 900;
+    color: var(--primary);
+  }
+  .summary .total-count small {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--gray-400);
+  }
+  .summary .participated {
+    margin-top: 8px;
+    font-size: 13px;
+    color: var(--gray-400);
+  }
+
+  /* ── Reset ── */
+  .reset-area {
+    text-align: center;
+    margin-top: 16px;
+  }
+  .btn-reset {
+    padding: 8px 20px;
+    background: rgba(255,255,255,0.3);
+    color: rgba(255,255,255,0.8);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: var(--radius-xs);
+    font-size: 12px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-reset:hover { background: rgba(255,255,255,0.5); color: #fff; }
+
+  /* ── Responsive ── */
+  @media (max-width: 420px) {
+    body { padding: 12px 10px 32px; }
+    .header h1 { font-size: 19px; }
+    .card-name { font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-emoji">🍻</div>
+    <h1>회식 장소 투표</h1>
+    <div class="date-badge">📅 2025년 5월 14일 (목)</div>
+    <div class="sub-info">마감 전까지 자유롭게 투표 · 변경 가능합니다</div>
+  </div>
+
+  <!-- Login -->
+  <div class="login-panel" id="loginPanel">
+    <h2>🙋 투표하려면 이름을 입력하세요</h2>
+    <div class="login-row">
+      <input type="text" id="nameInput" placeholder="이름 입력" maxlength="10"
+             onkeydown="if(event.key==='Enter') doLogin()">
+      <button class="btn-login" onclick="doLogin()">확인</button>
+    </div>
+  </div>
+
+  <!-- User Bar -->
+  <div class="user-bar" id="userBar">
+    <div class="user-info">
+      <div class="avatar" id="userAvatar"></div>
+      <span><strong id="userName"></strong>님 환영합니다!</span>
+    </div>
+    <button class="btn-logout" onclick="doLogout()">다른 사람으로 변경</button>
+  </div>
+
+  <!-- Cards -->
+  <div id="cardList"></div>
+
+  <!-- Summary -->
+  <div class="summary">
+    <h3>총 투표 현황</h3>
+    <div class="total-count"><span id="totalVoters">0</span> <small>/ 10명</small></div>
+    <div class="participated" id="participatedNames">아직 투표한 사람이 없습니다</div>
+  </div>
+
+  <!-- Reset -->
+  <div class="reset-area">
+    <button class="btn-reset" onclick="doReset()">🔄 전체 초기화</button>
+  </div>
+
+</div>
+
+<script>
+// ── Data ──
+const PLACES = [
+  { id: 1, name: '미의달인',      url: 'https://naver.me/5T0iMepY' },
+  { id: 2, name: '낭만전집',      url: 'https://naver.me/x8kETQEm' },
+  { id: 3, name: '청춘주막',      url: 'https://naver.me/GWWJ7SzF' },
+  { id: 4, name: '왕대박',        url: 'https://naver.me/xiLwAPAw' },
+  { id: 5, name: '금오산풀하우스', url: 'https://naver.me/5T0iOZ8E' },
+];
+
+const STORAGE_KEY = 'dinner_vote_2025_0514';
+let currentUser = null;
+
+// ── Storage ──
+function loadVotes() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch(e) {}
+  const init = {};
+  PLACES.forEach(p => init[p.id] = []);
+  return init;
+}
+
+function saveVotes(votes) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(votes));
+}
+
+// ── Auth ──
+function doLogin() {
+  const name = document.getElementById('nameInput').value.trim();
+  if (!name) { 
+    document.getElementById('nameInput').focus();
+    return; 
+  }
+  currentUser = name;
+  document.getElementById('loginPanel').style.display = 'none';
+  document.getElementById('userBar').classList.add('active');
+  document.getElementById('userName').textContent = name;
+  document.getElementById('userAvatar').textContent = name.charAt(0);
+  render();
+}
+
+function doLogout() {
+  currentUser = null;
+  document.getElementById('loginPanel').style.display = '';
+  document.getElementById('userBar').classList.remove('active');
+  document.getElementById('nameInput').value = '';
+  render();
+}
+
+// ── Vote ──
+function toggleVote(placeId) {
+  if (!currentUser) return;
+  const votes = loadVotes();
+  const list = votes[placeId] || [];
+  const idx = list.indexOf(currentUser);
+  if (idx >= 0) {
+    list.splice(idx, 1);
+  } else {
+    list.push(currentUser);
+  }
+  votes[placeId] = list;
+  saveVotes(votes);
+  render();
+}
+
+// ── Render ──
+function render() {
+  const votes = loadVotes();
+
+  // Find max
+  let maxVotes = 0;
+  PLACES.forEach(p => {
+    if ((votes[p.id] || []).length > maxVotes) maxVotes = (votes[p.id] || []).length;
+  });
+
+  // All unique voters
+  const allVoters = new Set();
+  PLACES.forEach(p => (votes[p.id] || []).forEach(v => allVoters.add(v)));
+  const totalUnique = allVoters.size;
+
+  // Cards
+  let cardsHTML = '';
+  PLACES.forEach(p => {
+    const voters = votes[p.id] || [];
+    const count = voters.length;
+    const isLeader = count > 0 && count === maxVotes;
+    const pct = totalUnique > 0 ? Math.round((count / totalUnique) * 100) : 0;
+    const barW = maxVotes > 0 ? Math.round((count / maxVotes) * 100) : 0;
+    const iVoted = currentUser && voters.includes(currentUser);
+
+    let voterChips = '';
+    if (voters.length === 0) {
+      voterChips = '<span class="no-voter">아직 투표한 사람이 없습니다</span>';
+    } else {
+      voters.forEach(v => {
+        const me = (v === currentUser) ? ' is-me' : '';
+        voterChips += '<span class="voter-chip' + me + '">' + escHtml(v) + '</span>';
+      });
+    }
+
+    let btnLabel, btnClass, btnDisabled;
+    if (!currentUser) {
+      btnLabel = '🔒 이름을 입력하면 투표할 수 있어요';
+      btnClass = '';
+      btnDisabled = 'disabled';
+    } else if (iVoted) {
+      btnLabel = '✅ 투표 완료 (다시 누르면 취소)';
+      btnClass = ' voted';
+      btnDisabled = '';
+    } else {
+      btnLabel = '🗳️ 투표하기';
+      btnClass = '';
+      btnDisabled = '';
+    }
+
+    cardsHTML += `
+      <div class="card${isLeader ? ' is-leader' : ''}">
+        <div class="crown">👑</div>
+        <div class="card-body">
+          <div class="card-top">
+            <div class="card-title-area">
+              <div class="card-num">${p.id}</div>
+              <div class="card-name">${escHtml(p.name)}</div>
+            </div>
+            <a class="card-link" href="${p.url}" target="_blank" rel="noopener">📍 지도보기</a>
+          </div>
+          <div class="vote-count-row">
+            <div class="vote-count"><span>${count}</span>표</div>
+            <div class="vote-percent">${totalUnique > 0 ? pct + '%' : '-'}</div>
+          </div>
+          <div class="vote-bar-wrap">
+            <div class="vote-bar-fill" style="width:${barW}%"></div>
+          </div>
+          <div class="voters-area">${voterChips}</div>
+          <button class="btn-vote${btnClass}" ${btnDisabled} onclick="toggleVote(${p.id})">${btnLabel}</button>
+        </div>
+      </div>`;
+  });
+
+  document.getElementById('cardList').innerHTML = cardsHTML;
+
+  // Summary
+  document.getElementById('totalVoters').textContent = totalUnique;
+  if (totalUnique === 0) {
+    document.getElementById('participatedNames').textContent = '아직 투표한 사람이 없습니다';
+  } else {
+    document.getElementById('participatedNames').textContent =
+      '참여: ' + Array.from(allVoters).join(', ');
+  }
+}
+
+function escHtml(str) {
+  const d = document.createElement('div');
+  d.textContent = str;
+  return d.innerHTML;
+}
+
+// ── Reset ──
+function doReset() {
+  if (confirm('⚠️ 모든 투표 데이터가 삭제됩니다. 초기화할까요?')) {
+    localStorage.removeItem(STORAGE_KEY);
+    doLogout();
+    render();
+  }
+}
+
+// ── Init ──
+render();
+</script>
+</body>
+</html>
